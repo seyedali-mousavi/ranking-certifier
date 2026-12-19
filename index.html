@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Certifying Pairwise Rankings Under Representation Mixtures in Functional Connectomics</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-alt: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --ink-subtle: #64748b;
+
+    /* Colorblind-safe scientific instrument palette */
+    --teal: #0f766e;
+    --teal-soft: #ccfbf1;
+    --teal-bg: #f0fdfa;
+    --navy: #1e3a5f;
+    --navy-soft: #dbeafe;
+    --indigo: #4338ca;
+    --indigo-bg: #eef2ff;
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+    --amber-border: #fde68a;
+    --terracotta: #c2410c;
+    --terracotta-bg: #fff7ed;
+    --terracotta-border: #fed7aa;
+
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    font-size: 14.5px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  /* Compact Scientific Header */
+  header.hero {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 22px 24px 18px;
+  }
+  .container {
+    max-width: 1140px;
+    margin: 0 auto;
+  }
+  .eyebrow-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--ink-muted);
+  }
+  .badge.navy { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .badge.teal { background: var(--teal-bg); color: var(--teal); border-color: #99f6e4; }
+  .badge.amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+  .badge.terracotta { background: var(--terracotta-bg); color: var(--terracotta); border-color: var(--terracotta-border); }
+  .badge.indigo { background: var(--indigo-bg); color: var(--indigo); border-color: #c7d2fe; }
+
+  h1.paper-title {
+    font-size: clamp(1.3rem, 2.3vw, 1.75rem);
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    margin-bottom: 6px;
+  }
+  .authors {
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    align-items: center;
+  }
+  .authors strong { color: var(--ink); font-weight: 600; }
+
+  .receipt-banner {
+    margin-top: 12px;
+    padding: 9px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    color: #92400e;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .receipt-banner.verified {
+    background: var(--teal-bg);
+    border-color: #99f6e4;
+    color: var(--teal);
+  }
+
+  /* Sticky Navigation Bar */
+  nav.tabs-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+  }
+  .tabs-inner {
+    max-width: 1140px;
+    margin: 0 auto;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs-inner::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    appearance: none;
+    background: transparent;
+    border: none;
+    border-bottom: 2.5px solid transparent;
+    padding: 12px 15px;
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+  }
+  .tab-btn:hover { color: var(--navy); background: var(--surface-alt); }
+  .tab-btn.active {
+    color: var(--navy);
+    border-bottom-color: var(--teal);
+  }
+
+  /* Main Layout */
+  main {
+    padding: 24px;
+    max-width: 1188px;
+    margin: 0 auto;
+  }
+  .tab-panel { display: none; animation: fadeIn 0.18s ease-out; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Cards & Grid */
+  .grid { display: grid; gap: 16px; }
+  .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-sidebar { grid-template-columns: 330px minmax(0, 1fr); align-items: start; }
+
+  @media (max-width: 960px) {
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3, .grid-2, .grid-sidebar { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 540px) {
+    .grid-4 { grid-template-columns: 1fr; }
+    header.hero, nav.tabs-bar, main { padding-left: 14px; padding-right: 14px; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .card-subtitle {
+    font-size: 12.5px;
+    color: var(--ink-subtle);
+    margin-top: 2px;
+  }
+
+  /* KPI Cards */
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 17px;
+    box-shadow: var(--shadow);
+    border-top: 3px solid var(--navy);
+  }
+  .kpi.teal { border-top-color: var(--teal); }
+  .kpi.terracotta { border-top-color: var(--terracotta); }
+  .kpi.indigo { border-top-color: var(--indigo); }
+  .kpi.amber { border-top-color: var(--amber); }
+  .kpi-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-subtle);
+  }
+  .kpi-value {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 4px 0 2px;
+    line-height: 1.15;
+  }
+  .kpi-note {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  /* Controls */
+  .control-group {
+    margin-bottom: 14px;
+  }
+  .control-group:last-child { margin-bottom: 0; }
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 5px;
+  }
+  .control-label span.val {
+    font-family: var(--font-mono);
+    color: var(--indigo);
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--teal);
+    cursor: pointer;
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .btn:hover { background: var(--surface-alt); border-color: var(--navy); }
+  .btn.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+  .btn.teal {
+    background: var(--teal);
+    color: #fff;
+    border-color: var(--teal);
+  }
+  .btn.teal:hover { background: #0d625c; }
+
+  /* Proportion Bar */
+  .prop-bar {
+    height: 26px;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    border: 1px solid var(--border);
+    margin: 10px 0 8px;
+  }
+  .prop-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .prop-seg.stable { background: var(--teal); }
+  .prop-seg.reversal { background: var(--terracotta); }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead th {
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+    border-top: 2px solid var(--navy);
+    border-bottom: 1.5px solid var(--border-strong);
+    padding: 9px 10px;
+    background: var(--surface-alt);
+  }
+  tbody td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: 2px solid var(--navy); }
+  tbody tr:hover { background: #f8fafc; }
+  td.right, th.right { text-align: right; }
+
+  /* Readout box */
+  .readout-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .readout {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 10px;
+  }
+  .readout-k { font-size: 11px; color: var(--ink-subtle); text-transform: uppercase; font-weight: 600; }
+  .readout-v { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+
+  /* Callout */
+  .callout {
+    border-left: 3.5px solid var(--navy);
+    background: var(--surface-alt);
+    padding: 11px 14px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin-top: 12px;
+  }
+  .callout strong { color: var(--ink); }
+  .callout.teal { border-left-color: var(--teal); background: var(--teal-bg); }
+  .callout.terracotta { border-left-color: var(--terracotta); background: var(--terracotta-bg); }
+  .callout.amber { border-left-color: var(--amber); background: var(--amber-bg); }
+
+  /* SVG Canvas */
+  .svg-stage {
+    width: 100%;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .svg-stage svg { display: block; width: 100%; height: auto; }
+
+  /* Code / BibTeX block */
+  pre.codebox {
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 14px;
+    border-radius: 8px;
+    overflow-x: auto;
+    line-height: 1.5;
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .search-input {
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-family: var(--font-sans);
+    min-width: 220px;
+  }
+
+  .mt-16 { margin-top: 16px; }
+  .mb-12 { margin-bottom: 12px; }
+
+  footer {
+    max-width: 1140px;
+    margin: 28px auto 36px;
+    padding: 16px 24px 0;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--ink-subtle);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>
+<meta name="description" content="Explore exact pairwise ranking certificates for Pearson similarity across three representation maps. Interactive simplex demo, MICrONS results, Python code and CSV tables.">
+<link rel="canonical" href="https://seyedali-mousavi.github.io/ranking-certifier/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="Seyed Ali Mousavi, Majid Badieirostami">
+<meta property="og:url" content="https://seyedali-mousavi.github.io/ranking-certifier/">
+<meta property="og:title" content="Certifying Pairwise Rankings Under Representation Mixtures in Functional Connectomics">
+<meta property="og:type" content="website">
+<meta property="og:description" content="Explore exact pairwise ranking certificates for Pearson similarity across three representation maps. Interactive simplex demo, MICrONS results, Python code and CSV tables.">
+<meta property="og:image" content="https://seyedali-mousavi.github.io/ranking-certifier/assets/cover.png">
+<meta property="og:image:alt" content="MICrONS pairwise ranking results and the three-weight grid example">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "url": "https://seyedali-mousavi.github.io/ranking-certifier/", "name": "Certifying Pairwise Rankings Under Representation Mixtures in Functional Connectomics", "description": "Explore exact pairwise ranking certificates for Pearson similarity across three representation maps. Interactive simplex demo, MICrONS results, Python code and CSV tables.", "author": [{"@type": "Person", "name": "Seyed Ali Mousavi"}, {"@type": "Person", "name": "Majid Badieirostami"}], "inLanguage": "en", "image": "https://seyedali-mousavi.github.io/ranking-certifier/assets/cover.png", "about": ["Functional connectomics", "Ranking stability", "Similarity search", "MICrONS"], "hasPart": {"@type": "SoftwareSourceCode", "codeRepository": "https://github.com/seyedali-mousavi/ranking-certifier", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+
+<header class="hero">
+  <div class="container">
+    <div class="eyebrow-row">
+      <span class="badge navy" id="badge-venue">Research manuscript · Interactive companion</span>
+      <span class="badge teal">Functional Connectomics · MICrONS</span>
+      <span class="badge indigo">Exact Simplex Certification</span>
+      <span class="badge amber" id="badge-mode">Receipt verified</span>
+    </div>
+    <h1 class="paper-title" id="paper-title">Certifying Pairwise Rankings Under Representation Mixtures in Functional Connectomics</h1>
+    <div class="authors">
+      <span><strong>Seyed Ali Mousavi</strong> and <strong>Majid Badieirostami</strong></span>
+      <span>School of Electrical and Computer Engineering, College of Engineering, University of Tehran, Tehran, Iran</span>
+    
+    </div>
+    <div class="receipt-banner" id="receipt-banner">
+      <span>
+Verified against frozen results.
+      </span>
+      <span class="num" id="receipt-hash-pill">SHA-256 8bf1fdeaa259af</span>
+    </div>
+  </div>
+<div class="container"><p>Can a similarity ranking flip when we mix three feature maps before computing Pearson correlation? In 1,787 comparisons from mouse visual cortex, 499 reversed. The 231-point grid found all 499, but could not prove the other 1,288 stable.</p>
+<div class="btn-row"><button class="btn active" id="motion">Ⅱ Pause</button><span class="badge navy" id="stage">Guided tour</span><a class="btn" href="https://github.com/seyedali-mousavi/ranking-certifier">GitHub</a><a class="btn" href="https://github.com/seyedali-mousavi/ranking-certifier/blob/main/code/certifier.py">Python verifier</a><a class="btn" href="https://github.com/seyedali-mousavi/ranking-certifier/tree/main/results">CSV results</a><a class="btn" href="https://github.com/seyedali-mousavi/ranking-certifier/blob/main/receipt.json">Receipt</a></div></div></header>
+
+<nav class="tabs-bar" aria-label="Explorer sections">
+  <div class="tabs-inner">
+    <button class="tab-btn active" data-tab="overview">1. Overview &amp; Pipeline</button>
+    <button class="tab-btn" data-tab="simplex">2. Interactive Simplex Certifier</button>
+    <button class="tab-btn" data-tab="counterexample">3. Grid Trap (d &ge; 7)</button>
+    <button class="tab-btn" data-tab="microns">4. MICrONS Audit &amp; Tables</button>
+    <button class="tab-btn" data-tab="repro">5. Reproducibility &amp; Schema</button>
+  </div>
+</nav>
+
+<main>
+  <!-- ==================== TAB 1: OVERVIEW ==================== -->
+  <section id="tab-overview" class="tab-panel active">
+    <div class="grid grid-4">
+      <div class="kpi">
+        <div class="kpi-label">Pairwise Comparisons</div>
+        <div class="kpi-value num" id="kpi-total">1,787</div>
+        <div class="kpi-note">Across <span class="num" id="kpi-neurons">2,360</span> MICrONS neurons</div>
+      </div>
+      <div class="kpi teal">
+        <div class="kpi-label">Certified Stable</div>
+        <div class="kpi-value num" id="kpi-stable">1,288</div>
+        <div class="kpi-note"><span class="num" id="kpi-stable-pct">72.08%</span> provably invariant on &Delta;</div>
+      </div>
+      <div class="kpi terracotta">
+        <div class="kpi-label">Reversals Found</div>
+        <div class="kpi-value num" id="kpi-rev">499</div>
+        <div class="kpi-note"><span class="num" id="kpi-rev-pct">27.92%</span> explicit mixture witnesses</div>
+      </div>
+      <div class="kpi indigo">
+        <div class="kpi-label">Verification Efficiency</div>
+        <div class="kpi-value num" id="kpi-red">84.1%</div>
+        <div class="kpi-note">Fewer visits · <span id="kpi-speedup">4.6×</span> faster vs interval</div>
+      </div>
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Complete Partition of Verified Pairwise Rankings (MICrONS)</div>
+          <div class="card-subtitle">At the full budget all 1,787 benchmark comparisons were resolved. The verifier may return unresolved on other inputs or at lower budgets.</div>
+        </div>
+        <span class="badge teal num">1,288 + 499 = 1,787</span>
+      </div>
+      <div class="prop-bar" role="img" aria-label="72.08% certified stable, 27.92% reversals found">
+        <div class="prop-seg stable" id="bar-stable" style="width: 72.08%;">Certified Stable · 1,288 (72.1%)</div>
+        <div class="prop-seg reversal" id="bar-rev" style="width: 27.92%;">Reversals · 499 (27.9%)</div>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--ink-subtle); flex-wrap:wrap; gap:8px;">
+        <span>&#9632; <strong style="color:var(--teal);">Certified Stable:</strong> Ranking order holds for <em>every</em> convex combination w &isin; Δ².</span>
+        <span>&#9632; <strong style="color:var(--terracotta);">Reversal Witness:</strong> Concrete mixture weight w* &isin; Δ² inverting the order.</span>
+      </div>
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Certification Architecture Schematic</div>
+          <div class="card-subtitle">The full run resolved every comparison. A capped run may leave cases open.</div>
+        </div>
+        <span class="badge">Full-budget results</span>
+      </div>
+      <div class="svg-stage" style="background:#fff; padding:12px;">
+        <svg viewBox="0 0 980 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Certification pipeline diagram">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+            </marker>
+            <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+            </marker>
+            <marker id="arrow-terra" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#c2410c"/>
+            </marker>
+          </defs>
+
+          <!-- Dashed domain labels -->
+          <text x="20" y="22" font-size="11" font-weight="700" fill="#64748b" letter-spacing="0.06em">INPUT REPRESENTATIONS</text>
+          <text x="275" y="22" font-size="11" font-weight="700" fill="#64748b" letter-spacing="0.06em">HYBRID CERTIFICATE OR WITNESS</text>
+          <text x="770" y="22" font-size="11" font-weight="700" fill="#64748b" letter-spacing="0.06em">VERIFIED OUTCOME</text>
+
+          <!-- Box 1: Input -->
+          <rect x="20" y="50" width="190" height="96" rx="9" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="115" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a5f">Pairwise Candidate (i, j)</text>
+          <text x="115" y="99" text-anchor="middle" font-size="11.5" fill="#475569">Three feature maps</text>
+          <text x="115" y="115" text-anchor="middle" font-size="11.5" fill="#475569">d coordinates per map</text>
+          <text x="115" y="135" text-anchor="middle" font-size="11" font-family="monospace" fill="#0f766e">w ∈ Δ²</text>
+
+          <!-- Arrow 1->2 -->
+          <line x1="210" y1="98" x2="268" y2="98" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+          <!-- Box 2: Fast Lower Bound Screening -->
+          <rect x="275" y="46" width="205" height="104" rx="9" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+          <text x="377" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="#312e81">1. Fast Bound &amp; Pruning</text>
+          <text x="377" y="96" text-anchor="middle" font-size="11.5" fill="#475569">Five quadratic forms</text>
+          <text x="377" y="113" text-anchor="middle" font-size="11.5" fill="#475569">Joint degree-six sign test</text>
+          <text x="377" y="135" text-anchor="middle" font-size="11" font-weight="700" fill="#4338ca">84.1% fewer visits</text>
+
+          <!-- Arrow 2->3 -->
+          <line x1="480" y1="98" x2="532" y2="98" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+          <!-- Box 3: Exact Subdivision / Solver -->
+          <rect x="540" y="46" width="190" height="104" rx="9" fill="#f8fafc" stroke="#1e3a5f" stroke-width="1.6"/>
+          <text x="635" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a5f">2. Exact Branch / Witness</text>
+          <text x="635" y="96" text-anchor="middle" font-size="11.5" fill="#475569">Refine only ambiguous</text>
+          <text x="635" y="113" text-anchor="middle" font-size="11.5" fill="#475569">cells within the cap</text>
+          <text x="635" y="135" text-anchor="middle" font-size="11" font-family="monospace" fill="#1e3a5f">4.6× vs interval only</text>
+
+          <!-- Branch to Certified Stable -->
+          <path d="M 730 78 L 765 78" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-teal)"/>
+          <rect x="772" y="38" width="188" height="72" rx="9" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
+          <text x="866" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">Certified Stable</text>
+          <text x="866" y="83" text-anchor="middle" font-size="11.5" fill="#115e59">min m(w) &gt; 0 &forall; w &isin; &Delta;</text>
+          <text x="866" y="100" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="#0f766e">1,288 pairs (72.1%)</text>
+
+          <!-- Branch to Reversal Witness -->
+          <path d="M 730 122 L 765 122" stroke="#c2410c" stroke-width="1.8" marker-end="url(#arrow-terra)"/>
+          <rect x="772" y="122" width="188" height="72" rx="9" fill="#fff7ed" stroke="#c2410c" stroke-width="1.6"/>
+          <text x="866" y="148" text-anchor="middle" font-size="13" font-weight="700" fill="#c2410c">Reversal Witness w*</text>
+          <text x="866" y="167" text-anchor="middle" font-size="11.5" fill="#9a3412">Explicit flip m(w*) &lt; 0</text>
+          <text x="866" y="184" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="#c2410c">499 pairs (27.9%)</text>
+
+          <!-- Fast-pass bypass arrow -->
+          <path d="M 377 150 L 377 205 L 866 205 L 866 196" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5,4"/>
+          <text x="615" y="199" text-anchor="middle" font-size="11" fill="#64748b">Unambiguous bounds terminate immediately without deep simplex subdivision</text>
+        </svg>
+      </div>
+      <div class="grid grid-3 mt-16">
+        <div class="callout teal" style="margin-top:0;">
+<strong>Question.</strong> When three feature maps are mixed before computing Pearson correlations, does the same candidate always win?
+        </div>
+        <div class="callout amber" style="margin-top:0;">
+<strong>Sampling limit.</strong> No fixed finite grid guarantees detection for this family. On the measured benchmark, however, the 231-point grid and edge search each found all 499 reversals.
+        </div>
+        <div class="callout" style="margin-top:0;">
+<strong>Scope.</strong> 499 of 1,787 constructed comparisons reversed across 144 queries. This is not a population prevalence or evidence of altered synaptic connectivity.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: INTERACTIVE SIMPLEX CERTIFIER ==================== -->
+  <section id="tab-simplex" class="tab-panel">
+    <div class="grid grid-sidebar">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Simplex Mixture Controls</div>
+            <div class="card-subtitle">Synthetic Section IV example · three maps, shared weights</div>
+          </div>
+          <span class="badge indigo">Live Math</span>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">Scenario Preset</div>
+          <div class="btn-row" id="preset-btns">
+            <button class="btn active" data-preset="hidden">Hidden Interior Flip</button>
+            <button class="btn" data-preset="stable">Certified Stable</button>
+            <button class="btn" data-preset="boundary">Boundary Reversal</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Finite Grid Resolution (m)</span>
+            <span class="val" id="lbl-grid-m">4</span>
+          </div>
+<input type="range" id="ctrl-grid-m" min="2" max="30" value="20">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Subdivision depth limit</span>
+            <span class="val" id="lbl-depth">3</span>
+          </div>
+          <input type="range" id="ctrl-depth" min="0" max="4" step="1" value="3">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Parameter α = k / 1000</span>
+            <span class="val" id="lbl-kappa">0.334</span>
+          </div>
+<input type="range" id="ctrl-kappa" min="300" max="550" step="1" value="334">
+        </div>
+
+        <div class="control-group">
+          <div class="btn-row">
+            <button class="btn active" id="toggle-grid">Show Grid Nodes</button>
+            <button class="btn active" id="toggle-subdiv">Show Exact Pruning</button>
+          </div>
+        </div>
+
+        <div class="readout-grid">
+          <div class="readout">
+            <div class="readout-k">Clicked Mixture w</div>
+            <div class="readout-v" id="ro-w">(0.33, 0.33, 0.34)</div>
+          </div>
+          <div class="readout">
+            <div class="readout-k">Probe q(w) ≈</div>
+            <div class="readout-v" id="ro-margin">-0.042</div>
+          </div>
+          <div class="readout">
+            <div class="readout-k">Grid Verdict</div>
+            <div class="readout-v" id="ro-grid-verdict" style="color:var(--amber);">MISSED FLIP</div>
+          </div>
+          <div class="readout">
+            <div class="readout-k">Analytic minimum test</div>
+            <div class="readout-v" id="ro-exact-verdict" style="color:var(--terracotta);">REVERSAL</div>
+          </div>
+        </div>
+
+        <div class="callout amber">
+Probe <strong>q(w) = ‖w‖² − α</strong>. Only its sign represents the correlation difference. The minimum is 1/3 − α at equal weights. On each cell the minimum of u·v − α over vertex pairs bounds q below by convexity of the weights. This example does not run the general MICrONS verifier.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Barycentric Simplex &Delta;<sub>2</sub>: Finite Grid vs. Exact Subdivision</div>
+            <div class="card-subtitle">Teal proves local positivity. Amber means the bound is inconclusive. Red dots give strict negative witnesses. The global verdict uses the analytic minimum, independently of depth.</div>
+          </div>
+          <span class="badge" id="subdiv-stats-pill">Cells evaluated: —</span>
+        </div>
+        <div class="svg-stage" style="background:#ffffff;">
+          <svg id="simplex-svg" viewBox="0 0 640 500" xmlns="http://www.w3.org/2000/svg" style="cursor:crosshair; user-select:none;"></svg>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:14px; margin-top:10px; font-size:12px; color:var(--ink-muted);">
+          <span><strong style="color:var(--teal);">&#9650; Pruned Stable Sub-simplex</strong> (exact LB &gt; 0)</span>
+          <span><strong style="color:var(--terracotta);">&#9679; Reversal Pocket / Witness</strong> (q(w) &lt; 0)</span>
+          <span><strong style="color:var(--amber);">&#9650; Ambiguous Cell</strong> (needs refinement)</span>
+          <span><strong style="color:var(--navy);">&#9675; Coarse Grid Sample</strong> (resolution m)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: HIGH-DIMENSIONAL GRID TRAP (d >= 7) ==================== -->
+  <section id="tab-counterexample" class="tab-panel">
+    <div class="grid grid-sidebar">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Three weights in d features</div>
+            <div class="card-subtitle">The grid stays two-dimensional as the feature dimension changes.</div>
+          </div>
+          <span class="badge terracotta">d ≥ 7 sufficient</span>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Feature dimension d</span>
+            <span class="val" id="lbl-dim-d">7</span>
+          </div>
+          <input type="range" id="ctrl-dim-d" min="2" max="12" step="1" value="7">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Grid denominator m</span>
+            <span class="val" id="lbl-dim-m">20</span>
+          </div>
+          <input type="range" id="ctrl-dim-m" min="2" max="20" step="1" value="20">
+        </div>
+
+        <div class="readout-grid">
+          <div class="readout">
+            <div class="readout-k">Grid size (m+1)(m+2)/2</div>
+            <div class="readout-v" id="ro-grid-pts">8,008</div>
+          </div>
+          <div class="readout">
+            <div class="readout-k">Minimum grid q (α = 0.334)</div>
+            <div class="readout-v" id="ro-center-dist">0.926</div>
+          </div>
+          <div class="readout">
+            <div class="readout-k">Grid Mesh Spacing (&radic;2 / m)</div>
+            <div class="readout-v" id="ro-mesh">0.141</div>
+          </div>
+          <div class="readout">
+            <div class="readout-k">Six centered directions</div>
+            <div class="readout-v" id="ro-d7-flag" style="color:var(--terracotta);">ACTIVE (d &ge; 7)</div>
+          </div>
+        </div>
+
+        <div class="callout terracotta">
+<strong>Section IV.</strong> In centered feature space choose six orthonormal directions. The first three form X. In that basis normalize each column of I − (167/500)11ᵀ to form Y. Use the other three for Z. The second correlation is zero. The first has sign q(w) = ‖w‖² − 167/500. At m = 20 the grid minimum is 1/1000 (231 nodes), the boundary minimum 83/500, and the center −1/1500.
+        </div>
+        <div class="callout" id="theorem-bind-note">
+For any fixed finite grid, choose an interior u off the grid. The form ‖w − u‖² − ε is negative at u and positive on the grid and boundary for sufficiently small ε. Scale the corresponding matrix and complete each candidate column to unit norm in the orthogonal complement. Seven features suffice. No necessity claim is made.
+        </div>
+      </div>
+
+      <div class="card table-wrap">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Grid minima and missed reversals</div>
+            <div class="card-subtitle">Each point is the best sampled q at that denominator. Red detects the reversal. Amber misses it. The center always reverses.</div>
+          </div>
+          <span class="badge navy">Analytical Scaling</span>
+        </div>
+        <div class="svg-stage" style="background:#ffffff; padding:8px;">
+          <svg id="dim-chart-svg" viewBox="0 0 680 370" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="table-wrap mt-16">
+          <table>
+            <thead>
+              <tr>
+                <th>Dimension d</th>
+                <th class="right">Grid Points (m=5)</th>
+                <th class="right">Grid Points (m=10)</th>
+                <th class="right">Grid Points (m=20)</th>
+                <th>Status in Paper 10</th>
+              </tr>
+            </thead>
+            <tbody id="dim-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: MICRONS AUDIT & TABLES ==================== -->
+  <section id="tab-microns" class="tab-panel">
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">MICrONS Certification Outcome Breakdown</div>
+            <div class="card-subtitle">Exact counts across 1,787 pairwise comparisons (2,360 neurons)</div>
+          </div>
+          <span class="badge teal">Verified Headline</span>
+        </div>
+        <div class="svg-stage" style="background:#fff; padding:8px;">
+          <svg id="microns-bar-svg" viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Subtriangles visited</div>
+            <div class="card-subtitle">Full hybrid vs interval only · five-pass median 83.72 vs 384.80 ms. Grid: 12.54 ms, no stability proofs.</div>
+          </div>
+          <span class="badge indigo">Verified Headline</span>
+        </div>
+        <div class="svg-stage" style="background:#fff; padding:8px;">
+          <svg id="efficiency-svg" viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Tables I–III and sensitivity analyses</div>
+          <div class="card-subtitle">Table II reads Flip / Proved / Open / ms / KiB. See the last tab for all five timings per method.</div>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" class="search-input" id="audit-search" placeholder="Filter metrics or tables...">
+        <div class="btn-row" id="audit-filter-btns">
+          <button class="btn active" data-filter="all">All Rows</button>
+          <button class="btn" data-filter="verified">Verified</button>
+<button class="btn" data-filter="timing">Timing</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Metric / Table Entry</th>
+              <th>Source</th>
+              <th class="right">Value</th>
+              <th>Notes</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="audit-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: REPRODUCIBILITY & SCHEMA ==================== -->
+  <section id="tab-repro" class="tab-panel">
+    <div class="grid grid-2">
+      <div class="card table-wrap">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Scope &amp; Scientific Boundaries</div>
+            <div class="card-subtitle">Transparent claim boundaries matching our paper and peer-review discipline</div>
+          </div>
+        </div>
+        <ul style="padding-left:18px; color:var(--ink-muted); display:grid; gap:8px; font-size:13.5px;">
+          <li><strong style="color:var(--ink);">Exact vs. Empirical Scope:</strong> Soundness guarantees hold over the declared convex mixture family of representations; they do not claim invariance outside the modeled preprocessing set.</li>
+<li>Tabs 2–3 are synthetic. Tabs 1 and 4 summarize frozen MICrONS results. No neural recordings are loaded by this page.</li>
+          <li><strong style="color:var(--ink);">Zero External Dependencies:</strong> This page runs 100% offline as a single HTML file suitable for direct GitHub Pages hosting (<code>index.html</code>) alongside archived verification scripts.</li>
+        </ul>
+
+        <div class="card-header mt-16" style="margin-bottom:8px;">
+          <div class="card-title">BibTeX Citation</div>
+          <button class="btn teal" id="copy-bib-btn">Copy BibTeX</button>
+        </div>
+<pre class="codebox" id="bibtex-box">@misc{mousavi2026certifying,
+  author    = {Mousavi, Seyed Ali and Badieirostami, Majid},
+  title     = {Certifying Pairwise Rankings Under Representation Mixtures in Functional Connectomics},
+
+  year = {2026},
+  note = {Research manuscript}
+}</pre>
+      </div>
+
+      <div class="card table-wrap">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Verification data · P10_DATA</div>
+            <div class="card-subtitle">SHA-256 applies to the archived receipt.json bytes. The JSON below includes that receipt and display metadata.</div>
+          </div>
+          <button class="btn" id="copy-schema-btn">Copy JSON</button>
+        </div>
+        <pre class="codebox" id="schema-box"></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Seyed Ali Mousavi &amp; Majid Badieirostami · University of Tehran · Paper 10 Companion</span>
+  <span class="num">Offline single-file scientific visualizer · Zero external CDN</span>
+</footer>
+
+<script>
+const P10_DATA = {"title": "Certifying Pairwise Rankings Under Representation Mixtures in Functional Connectomics", "venue": "Research manuscript · Interactive companion", "receiptSha256": "8bf1fdeaa259af5ea3c7242e9d981560e7e813424b8fb976b07414b69df95a3a", "receiptVerified": true, "companionURL": "https://seyedali-mousavi.github.io/ranking-certifier/", "publication": "Research companion · manuscript", "headline": {"neurons": 2360, "comparisons": 1787, "certifiedStable": 1288, "reversals": 499, "complexityReductionPct": 84.1, "efficiencySpeedup": 4.6, "counterexampleMinDim": 7, "pages": 6, "figures": 3, "tables": 3}, "auditRows": [{"metric": "Step 1", "value": "Check domain and reference sign, initialize stack", "source": "Table I", "notes": "Hybrid verifier", "status": "verified"}, {"metric": "Step 2", "value": "Empty stack proves stability; otherwise stop unresolved at cap", "source": "Table I", "notes": "Hybrid verifier", "status": "verified"}, {"metric": "Step 3", "value": "Pop triangle and test interval enclosure", "source": "Table I", "notes": "Hybrid verifier", "status": "verified"}, {"metric": "Step 4", "value": "Check vertices for strict reversal", "source": "Table I", "notes": "Hybrid verifier", "status": "verified"}, {"metric": "Step 5", "value": "From visit 32 try the joint polynomial test when applicable", "source": "Table I", "notes": "Hybrid verifier", "status": "verified"}, {"metric": "Step 6", "value": "Join midpoints and push four children in fixed order", "source": "Table I", "notes": "Hybrid verifier", "status": "verified"}, {"metric": "Grid", "value": "499 / 0 / 1288 / 12.54 / 2558.1", "source": "Table II", "notes": "Flip / Proved / Open / median ms / KiB", "status": "verified"}, {"metric": "Boundary", "value": "499 / 0 / 1288 / 12.36 / 2558.1", "source": "Table II", "notes": "Flip / Proved / Open / median ms / KiB", "status": "verified"}, {"metric": "Random (1100)", "value": "498 / 0 / 1289 / 12.90 / 2558.1", "source": "Table II", "notes": "Flip / Proved / Open / median ms / KiB", "status": "verified"}, {"metric": "Euclidean*", "value": "522 / 0 / 1265 / 8.18 / 2558.1", "source": "Table II", "notes": "Flip / Proved / Open / median ms / KiB · different ranking rule", "status": "verified"}, {"metric": "Interval, 231", "value": "498 / 1266 / 23 / 102.53 / 362.3", "source": "Table II", "notes": "Flip / Proved / Open / median ms / KiB", "status": "verified"}, {"metric": "Hybrid, 231", "value": "499 / 1287 / 1 / 69.06 / 390.8", "source": "Table II", "notes": "Flip / Proved / Open / median ms / KiB", "status": "verified"}, {"metric": "Interval, full", "value": "499 / 1288 / 0 / 384.80 / 364.6", "source": "Table II", "notes": "Flip / Proved / Open / median ms / KiB", "status": "verified"}, {"metric": "Hybrid, full", "value": "499 / 1288 / 0 / 83.72 / 390.8", "source": "Table II", "notes": "Flip / Proved / Open / median ms / KiB", "status": "verified"}, {"metric": "τ = 0", "value": "499 / 0 / 1288", "source": "Table III", "notes": "Grid minima below −τ / within ±τ / above τ", "status": "verified"}, {"metric": "τ = 0.0001", "value": "498 / 1 / 1288", "source": "Table III", "notes": "Grid minima below −τ / within ±τ / above τ", "status": "verified"}, {"metric": "τ = 0.001", "value": "492 / 9 / 1286", "source": "Table III", "notes": "Grid minima below −τ / within ±τ / above τ", "status": "verified"}, {"metric": "τ = 0.005", "value": "476 / 52 / 1259", "source": "Table III", "notes": "Grid minima below −τ / within ±τ / above τ", "status": "verified"}, {"metric": "τ = 0.01", "value": "450 / 115 / 1222", "source": "Table III", "notes": "Grid minima below −τ / within ±τ / above τ", "status": "verified"}, {"metric": "τ = 0.02", "value": "401 / 217 / 1169", "source": "Table III", "notes": "Grid minima below −τ / within ±τ / above τ", "status": "verified"}, {"metric": "Grid m = 1", "value": "15", "source": "Grid audit", "notes": "Unseen reversals out of 499", "status": "verified"}, {"metric": "Grid m = 2", "value": "2", "source": "Grid audit", "notes": "Unseen reversals out of 499", "status": "verified"}, {"metric": "Grid m = 4", "value": "1", "source": "Grid audit", "notes": "Unseen reversals out of 499", "status": "verified"}, {"metric": "Grid m = 10", "value": "1", "source": "Grid audit", "notes": "Unseen reversals out of 499", "status": "verified"}, {"metric": "Grid m = 20", "value": "0", "source": "Grid audit", "notes": "Unseen reversals out of 499", "status": "verified"}, {"metric": "Original ≥ 99%", "value": "8", "source": "Anchor audit", "notes": "Reversals / 1,787", "status": "verified"}, {"metric": "Original ≥ 95%", "value": "40", "source": "Anchor audit", "notes": "Reversals / 1,787", "status": "verified"}, {"metric": "Original ≥ 90%", "value": "82", "source": "Anchor audit", "notes": "Reversals / 1,787", "status": "verified"}, {"metric": "Original ≥ 75%", "value": "200", "source": "Anchor audit", "notes": "Reversals / 1,787", "status": "verified"}, {"metric": "Original ≥ 50%", "value": "340", "source": "Anchor audit", "notes": "Reversals / 1,787", "status": "verified"}, {"metric": "Original ≥ 25%", "value": "426", "source": "Anchor audit", "notes": "Reversals / 1,787", "status": "verified"}, {"metric": "Original ≥ 10%", "value": "475", "source": "Anchor audit", "notes": "Reversals / 1,787", "status": "verified"}, {"metric": "Neurons", "value": "2360", "source": "Benchmark", "notes": "Counts are descriptive, not independent trials", "status": "verified"}, {"metric": "Query neurons", "value": "144", "source": "Benchmark", "notes": "Counts are descriptive, not independent trials", "status": "verified"}, {"metric": "Queries with a reversal", "value": "128", "source": "Benchmark", "notes": "Counts are descriptive, not independent trials", "status": "verified"}, {"metric": "Development subset", "value": "512", "source": "Benchmark", "notes": "Counts are descriptive, not independent trials", "status": "verified"}, {"metric": "Interval visits", "value": "70491", "source": "Benchmark", "notes": "Counts are descriptive, not independent trials", "status": "verified"}, {"metric": "Hybrid visits", "value": "11239", "source": "Benchmark", "notes": "Counts are descriptive, not independent trials", "status": "verified"}], "receipt": {"title": "Certifying Pairwise Rankings Under Representation Mixtures in Functional Connectomics", "authors": ["Seyed Ali Mousavi", "Majid Badieirostami"], "status": "Manuscript for review", "neurons": 2360, "queries": 144, "comparisons": 1787, "stable": 1288, "reversed": 499, "queriesWithReversals": 128, "developmentSubset": 512, "tableI": ["Check domain and reference sign, initialize stack", "Empty stack proves stability; otherwise stop unresolved at cap", "Pop triangle and test interval enclosure", "Check vertices for strict reversal", "From visit 32 try the joint polynomial test when applicable", "Join midpoints and push four children in fixed order"], "tableII": [["Grid", 499, 0, 1288, "12.54", "2558.1"], ["Boundary", 499, 0, 1288, "12.36", "2558.1"], ["Random (1100)", 498, 0, 1289, "12.90", "2558.1"], ["Euclidean*", 522, 0, 1265, "8.18", "2558.1"], ["Interval, 231", 498, 1266, 23, "102.53", "362.3"], ["Hybrid, 231", 499, 1287, 1, "69.06", "390.8"], ["Interval, full", 499, 1288, 0, "384.80", "364.6"], ["Hybrid, full", 499, 1288, 0, "83.72", "390.8"]], "columnsII": ["Method", "Flip", "Proved", "Open", "ms", "KiB"], "tableIII": {"0": [499, 0, 1288], "0.0001": [498, 1, 1288], "0.001": [492, 9, 1286], "0.005": [476, 52, 1259], "0.01": [450, 115, 1222], "0.02": [401, 217, 1169]}, "columnsIII": ["tau", "below -tau", "within inclusive", "above tau"], "passesSeconds": {"Grid": [0.011487500014482066, 0.010835399996722117, 0.013027299981331453, 0.013605099986307323, 0.012542600015876815], "Boundary": [0.01114330001291819, 0.01120540002011694, 0.01356720001786016, 0.012363199988612905, 0.013080400007311255], "Random (1100)": [0.01080390001880005, 0.01289589999942109, 0.013138999987859279, 0.012132500007282943, 0.013673500012373552], "Euclidean*": [0.0072428999992553145, 0.0071174999757204205, 0.008980499987956136, 0.008182399993529543, 0.008355099998880178], "Interval, 231": [0.09541410001111217, 0.10155790002318099, 0.10891800001263618, 0.10730509998393245, 0.10252869999385439], "Hybrid, 231": [0.06905510000069626, 0.08041330002015457, 0.07953459999407642, 0.06818620002013631, 0.06797680002637208], "Interval, full": [0.37759710001409985, 0.3847986000182573, 0.3958541000029072, 0.39547779998974875, 0.36578279998502694], "Hybrid, full": [0.08488650000072084, 0.0837224000133574, 0.07174530002521351, 0.08033620001515374, 0.08842319998075254]}, "platform": ["3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]", "2.3.5", "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"], "visits": [70491, 11239], "reduction": 84.05612063951426, "speedup": 4.5961248119602995, "miss": {"triples": 1787, "stable_nodes": 68500, "corner_miss_sources": 13, "real_miss": {"1": 15, "2": 2, "4": 1, "10": 1, "20": 0}, "synthetic": {"alpha": "167/500", "min_grid20": "134/400", "center": "1/3", "edge_min": "1/2"}}, "restrictedReversals": {"1": 8, "5": 40, "10": 82, "25": 200, "50": 340, "75": 426, "90": 475}, "permutations": [[525, 247, 530], [540, 246, 547], [624, 257, 609], [581, 243, 594], [531, 244, 542], [573, 262, 548], [585, 245, 594], [623, 281, 560], [607, 253, 600], [593, 259, 574], [601, 262, 576], [577, 246, 584]], "marginSummary": {"stable_grid": [0.00084212412145988, 0.055442076427324835, 0.12255165666668386, 0.2232463266614828, 0.9561349404399135], "flip_grid": [3.0824508477710066e-05, 0.02623858589789714, 0.058088399731366605, 0.12489941283781435, 0.6575024156809666]}, "example": {"synthetic": [-1, 6, 0], "source_mean": 0.2757716957015416, "example": [582390, 230667, 264917], "corners": [-0.07805089524914058, -0.260714340700986, -0.0005506037381805481], "grid_witness": [0, 1, 19], "grid_gap": 3.082450847773782e-05}, "exampleForms": [["81667768061025240664574095284136325145472", "81667768061025233432938172798600494996992", "81667768061025228478230927672137398171998", "57257308619908678622123126705807205526272", "45628847899006829862573355771275406092576", "78308484065508069285013497717140525522256"], ["326671072244100939338595705985766637332238", "326671072244100957386387463011436089171968", "326671072244100941405605853447936696260608", "214819148692523657693497730828923331263872", "161160480338198705793481123013829003497472", "313379559387453900870372261090167329197888"], ["5104235503814077478466935213281660976512", "5104235503814078017974065762988594793728", "5104235503814077691350439302051629724030", "3840904074360202673433984192792367155456", "3464919297518386575336257897198660864400", "5022028683682405830828223568330478888880"], ["-19084064993867151464344684592117127999216", "-60523381661321958341752996028015974938624", "-5210138369001759896294163688224110417088", "-34333933963222682361565341074952473091760", "-10219237993787005515304864878620479385664", "-6251666323988042995739605472416991380917"], ["-791947521692846437722886818482677546112", "-2242433131027436361621799646396108603136", "-640025651529404516347676514962431822110", "-1772837126109940886462654422831489053504", "-1601274531942549438809506287550241047704", "-679093886155188833978857054621321706368"]], "syntheticMargins": ["1/1000", "83/500", "-1/1500"], "sources": {"B1.json": "261e5d0f542d84e0e5b2e8fa7e305253bc17f7c1a03a4590c8f00c04e1dad48c", "extra.json": "053084948d3f17a8b7fef7a96925476016a3603e3d6e4d3e5cb74bf04b8cc2fe", "independent.json": "4792e442ccb4b45c59c0f11565816b9f41e8dc4e3e9b8508b18bde4bf319874f", "exactA.json": "6145c748534c07ec75be48f701a72d2313bf87b4dcbb1d25a3b3a5a481c8b343", "H1.json": "0e2644df7152c8fe476992231153c5b6948f6743d33a2c8d4ad87358db9b51ff", "H1.csv": "8cec067c2fd39598bfb6119b76065449cf24bf3ffaceaeec5a923cb80f53c190", "edges_check.json": "f243d242b18f9b8e095b836afe500c6fccef18794fb8def0f820793dd6501210", "anchor1.csv": "23a8a8d834f550aa240131fb1f84961290b115967fe373eed81c294b8b3c08b5", "anchor1_compare.csv": "c06cc8f6f118958218ca8f0b9afb42d55d8c0439e15c57298690a5c311dff83d"}}};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ---------- Header & Overview Hydration ---------- */
+function hydrateData() {
+  const h = P10_DATA.headline;
+  const stablePct = (100 * h.certifiedStable / h.comparisons).toFixed(2);
+  const revPct = (100 * h.reversals / h.comparisons).toFixed(2);
+
+  document.getElementById("badge-venue").textContent = P10_DATA.venue;
+  document.getElementById("paper-title").textContent = P10_DATA.title;
+  document.getElementById("kpi-total").textContent = h.comparisons.toLocaleString();
+  document.getElementById("kpi-neurons").textContent = h.neurons.toLocaleString();
+  document.getElementById("kpi-stable").textContent = h.certifiedStable.toLocaleString();
+  document.getElementById("kpi-stable-pct").textContent = stablePct + "%";
+  document.getElementById("kpi-rev").textContent = h.reversals.toLocaleString();
+  document.getElementById("kpi-rev-pct").textContent = revPct + "%";
+  document.getElementById("kpi-red").textContent = h.complexityReductionPct.toFixed(1) + "%";
+  document.getElementById("kpi-speedup").textContent = h.efficiencySpeedup.toFixed(1) + "×";
+
+  document.getElementById("bar-stable").style.width = stablePct + "%";
+  document.getElementById("bar-stable").textContent = `Certified Stable · ${h.certifiedStable.toLocaleString()} (${(100*h.certifiedStable/h.comparisons).toFixed(1)}%)`;
+  document.getElementById("bar-rev").style.width = revPct + "%";
+  document.getElementById("bar-rev").textContent = `Reversals · ${h.reversals.toLocaleString()} (${(100*h.reversals/h.comparisons).toFixed(1)}%)`;
+
+  const banner = document.getElementById("receipt-banner");
+  const modeBadge = document.getElementById("badge-mode");
+document.getElementById("receipt-hash-pill").textContent="SHA-256 "+P10_DATA.receiptSha256.slice(0,14)+"…";
+  if (P10_DATA.receiptVerified) {
+    banner.classList.add("verified");
+banner.firstElementChild.textContent="Verified against frozen data. Full receipt digest in the last tab.";
+    modeBadge.className = "badge teal";
+    modeBadge.textContent = "Receipt Verified";
+  }
+
+  document.getElementById("schema-box").textContent = JSON.stringify(P10_DATA, null, 2);
+}
+
+/* ---------- Tab Switching ---------- */
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+/* ---------- Tab 2: Live Barycentric Simplex Certifier Engine ---------- */
+const simplexState = {
+  preset: "hidden",
+gridM:20,
+  depth: 3,
+kappa:334,
+  showGrid: true,
+  showSubdiv: true,
+probeW:[1/3,1/3,1/3]
+};
+
+// Triangle geometry in SVG coordinates (640x500)
+const V1 = { x: 320, y: 42 };
+const V2 = { x: 85,  y: 446 };
+const V3 = { x: 555, y: 446 };
+
+function baryToXY(w) {
+  return {
+    x: w[0]*V1.x + w[1]*V2.x + w[2]*V3.x,
+    y: w[0]*V1.y + w[1]*V2.y + w[2]*V3.y
+  };
+}
+function xyToBary(px, py) {
+  const det = (V2.y - V3.y)*(V1.x - V3.x) + (V3.x - V2.x)*(V1.y - V3.y);
+  let w1 = ((V2.y - V3.y)*(px - V3.x) + (V3.x - V2.x)*(py - V3.y)) / det;
+  let w2 = ((V3.y - V1.y)*(px - V3.x) + (V1.x - V3.x)*(py - V3.y)) / det;
+  let w3 = 1 - w1 - w2;
+  // Clamp onto simplex
+  w1 = Math.max(0, w1); w2 = Math.max(0, w2); w3 = Math.max(0, w3);
+  const s = w1 + w2 + w3 || 1;
+  return [w1/s, w2/s, w3/s];
+}
+const el=id=>document.getElementById(id);
+function renderSimplex(){
+const {kappa:k,gridM:m,depth,showGrid,showSubdiv,probeW:w}=simplexState;
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0), mid=(a,b)=>a.map((v,i)=>(v+b[i])/2);
+const points=t=>t.map(p=>{let {x,y}=baryToXY(p);return x+','+y}).join(' ');
+let svg='',open=0,count=0,neg=false,tie=false;
+const circle=(p,r,c)=>{let {x,y}=baryToXY(p);svg+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="#1e3a5f"/>'};
+function draw(t,h){
+ count++;
+ const good=t.every(a=>t.every(b=>1000*dot(a,b)>k));
+ if(!good&&h<depth){
+ let [a,b,c]=t,d=mid(a,b),e=mid(b,c),f=mid(c,a);
+ for(const child of [[a,d,f],[b,d,e],[c,e,f],[d,e,f]])draw(child,h+1);return;
+ }
+ if(!good)open++;
+ if(showSubdiv)svg+='<polygon points="'+points(t)+'" fill="'+(good?'#ccfbf1':'#fef3c7')+'" stroke="#94a3b8"/>';
+}
+let root=[[1,0,0],[0,1,0],[0,0,1]];
+draw(root,0);svg+='<polygon points="'+points(root)+'" stroke="#1e3a5f" fill="none" stroke-width="2"/>';
+for(let i=0;i<=m;i++)for(let j=0;j<=m-i;j++){
+ let a=[i,j,m-i-j],v=1000*dot(a,a)-k*m*m;neg||=v<0;tie||=v===0;
+ if(showGrid)circle(a.map(t=>t/m),v<=0?5:3,v<0?'#b23e18':v===0?'#f59e0b':'white')
+}
+if(k*3>1000)circle([1/3,1/3,1/3],5,'#b23e18');
+circle(w,9,'none');
+el('simplex-svg').innerHTML=svg+'<g text-anchor="middle" fill="#1e3a5f" font-size="18"><text x="320" y="24">Map 1</text><text x="85" y="478">Map 2</text><text x="555" y="478">Map 3</text></g>';
+const flip=3*k>1000;
+for(let [id,v] of Object.entries({'ro-w':w.map(x=>x.toFixed(3)).join(' · '),'lbl-kappa':(k/1000).toFixed(3),'lbl-grid-m':m,'ro-margin':(dot(w,w)-k/1000).toFixed(6),'ro-grid-verdict':neg?'FLIP FOUND':tie?'TIE ONLY':flip?'MISSED FLIP':'ALL POSITIVE','ro-exact-verdict':flip?'REVERSAL':'STABLE','subdiv-stats-pill':count+' visited · '+open+' open'}))el(id).textContent=v;
+el('ro-exact-verdict').style.color=flip?'var(--terracotta)':'var(--teal)';
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const simplexSvg = document.getElementById("simplex-svg");
+let isDragging = false;
+function handleSimplexPointer(evt) {
+const {x:px,y:py}=new DOMPoint(evt.clientX,evt.clientY).matrixTransform(simplexSvg.getScreenCTM().inverse());
+
+
+  simplexState.probeW = xyToBary(px, py);
+  renderSimplex();
+}
+simplexSvg.addEventListener("pointerdown", e => { isDragging = true; simplexSvg.setPointerCapture(e.pointerId); handleSimplexPointer(e); });
+simplexSvg.addEventListener("pointermove", e => { if (isDragging) handleSimplexPointer(e); });
+simplexSvg.addEventListener("pointerup", () => { isDragging = false; });
+
+document.querySelectorAll("#preset-btns .btn").forEach(b => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll("#preset-btns .btn").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+simplexState.kappa=({hidden:334,stable:320,boundary:520})[b.dataset.preset];
+simplexState.gridM=20;
+el('ctrl-grid-m').value=20;el('ctrl-kappa').value=simplexState.kappa;
+simplexState.probeW=b.dataset.preset==='boundary'?[0,.5,.5]:[1/3,1/3,1/3];renderSimplex();});
+
+
+
+
+
+
+
+
+
+});
+
+document.getElementById("ctrl-grid-m").addEventListener("input", e => {
+  simplexState.gridM = +e.target.value;
+  document.getElementById("lbl-grid-m").textContent = simplexState.gridM;
+  renderSimplex();
+});
+document.getElementById("ctrl-depth").addEventListener("input", e => {
+  simplexState.depth = +e.target.value;
+  document.getElementById("lbl-depth").textContent = simplexState.depth;
+  renderSimplex();
+});
+document.getElementById("ctrl-kappa").addEventListener("input", e => {
+  simplexState.kappa = +e.target.value;
+document.querySelectorAll("[data-preset]").forEach(b=>b.classList.remove("active"));
+  renderSimplex();
+});
+document.getElementById("toggle-grid").addEventListener("click", e => {
+  simplexState.showGrid = !simplexState.showGrid;
+  e.target.classList.toggle("active", simplexState.showGrid);
+  renderSimplex();
+});
+document.getElementById("toggle-subdiv").addEventListener("click", e => {
+  simplexState.showSubdiv = !simplexState.showSubdiv;
+  e.target.classList.toggle("active", simplexState.showSubdiv);
+  renderSimplex();
+});
+
+/* ---------- Tab 3: High-Dimensional Grid Trap (d >= 7) ---------- */
+function nCr(n, r) {
+  if (r < 0 || r > n) return 0;
+  r = Math.min(r, n - r);
+  let res = 1;
+  for (let i = 1; i <= r; i++) res = res * (n - r + i) / i;
+  return Math.round(res);
+}
+function formatBig(x) {
+  if (x >= 1e9) return (x/1e9).toFixed(2) + "B";
+  if (x >= 1e6) return (x/1e6).toFixed(2) + "M";
+  return x.toLocaleString();
+}
+
+function renderDimSection(){
+ const d=+el('ctrl-dim-d').value,m=+el('ctrl-dim-m').value;
+ const gap=i=>{let a=Math.floor(i/3),r=i%3;return (500*((3-r)*a*a+r*(a+1)**2)-167*i*i)/(500*i*i)};
+ const flag=x=>x>=7?'Sufficient':'Outside construction';
+ for(let [id,v] of Object.entries({'lbl-dim-d':d,'lbl-dim-m':m,'ro-grid-pts':nCr(m+2,2),'ro-center-dist':gap(m).toFixed(6),'ro-mesh':(Math.SQRT2/m).toFixed(4),'ro-d7-flag':flag(d)}))el(id).textContent=v;
+ let svg='<g font-size="15" fill="#1e3a5f"><text x="12" y="23">min q · signed log₁₀(1 + 10000 |q|)</text><path d="M25 242H660" stroke="#475569"/><text x="6" y="247">0</text>',rows='';
+ for(let i=2;i<=20;i++){
+ let g=gap(i),x=45+(i-2)*33,y=242-60*Math.sign(g)*Math.log10(1+10000*Math.abs(g));
+ svg+='<g text-anchor="middle"><path stroke="#94a3b8" d="M'+x+' 242V'+y+'"/><circle cx="'+x+'" cy="'+y+'" r="'+(i===m?9:5)+'" fill="'+(g<0?'#b23e18':'#d97706')+'"><title>'+g.toFixed(7)+'</title></circle><text y="324" x="'+x+'">'+i+'</text></g>';
+ if(i<=12)rows+='<tr><td>'+i+'</td><td class="right">21</td><td class="right">66</td><td class="right">231</td><td>'+flag(i)+'</td></tr>';
+ }
+ el('dim-chart-svg').innerHTML=svg+'<text x="235" y="355">Grid denominator m</text></g>';el('dim-table-body').innerHTML=rows;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+document.getElementById("ctrl-dim-d").addEventListener("input", renderDimSection);
+document.getElementById("ctrl-dim-m").addEventListener("input", renderDimSection);
+
+/* ---------- Tab 4: MICrONS Charts & Filterable Audit Table ---------- */
+function renderMicronsCharts() {
+  const h = P10_DATA.headline;
+
+  // Chart 1: Outcome counts
+  const s1 = document.getElementById("microns-bar-svg");
+  const maxC = h.comparisons;
+  const barW = val => (val / maxC) * 300;
+  s1.innerHTML = `
+    <rect width="500" height="220" fill="#fff"/>
+    <text x="16" y="24" font-size="12" font-weight="700" fill="#1e3a5f">Pairwise Resolution (N = ${h.comparisons.toLocaleString()})</text>
+
+    <text x="16" y="66" font-size="12.5" font-weight="600" fill="#0f172a">Certified Stable</text>
+    <rect x="135" y="48" width="${barW(h.certifiedStable).toFixed(1)}" height="28" rx="5" fill="#0f766e"/>
+    <text x="${(143 + barW(h.certifiedStable)).toFixed(1)}" y="67" font-size="12" font-family="monospace" font-weight="700" fill="#0f766e">${h.certifiedStable.toLocaleString()} (72.1%)</text>
+
+    <text x="16" y="120" font-size="12.5" font-weight="600" fill="#0f172a">Reversal Witness</text>
+    <rect x="135" y="102" width="${barW(h.reversals).toFixed(1)}" height="28" rx="5" fill="#c2410c"/>
+    <text x="${(143 + barW(h.reversals)).toFixed(1)}" y="121" font-size="12" font-family="monospace" font-weight="700" fill="#c2410c">${h.reversals.toLocaleString()} (27.9%)</text>
+
+    <text x="16" y="174" font-size="12.5" font-weight="600" fill="#0f172a">Undecided</text>
+    <rect x="135" y="156" width="3" height="28" rx="1.5" fill="#94a3b8"/>
+    <text x="146" y="175" font-size="12" font-family="monospace" font-weight="700" fill="#64748b">0 (0.0%)</text>
+  `;
+
+  // Chart 2: Complexity reduction
+  const s2 = document.getElementById("efficiency-svg");
+  const remPct = +(100 - h.complexityReductionPct).toFixed(1);
+  s2.innerHTML = `
+    <rect width="500" height="220" fill="#fff"/>
+    <text x="16" y="24" font-size="12" font-weight="700" fill="#1e3a5f">Relative Verification Work (Baseline = 100%)</text>
+
+    <text x="16" y="72" font-size="12.5" font-weight="600" fill="#0f172a">Interval only</text>
+    <rect x="155" y="54" width="270" height="28" rx="5" fill="#94a3b8"/>
+    <text x="433" y="73" font-size="12" font-family="monospace" font-weight="700" fill="#475569">100.0%</text>
+
+    <text x="16" y="128" font-size="12.5" font-weight="600" fill="#0f172a">Hybrid</text>
+    <rect x="155" y="110" width="${(2.7 * remPct).toFixed(1)}" height="28" rx="5" fill="#4338ca"/>
+    <text x="${(163 + 2.7 * remPct).toFixed(1)}" y="129" font-size="12" font-family="monospace" font-weight="700" fill="#4338ca">${remPct}% (−${h.complexityReductionPct}%)</text>
+
+    <rect x="16" y="160" width="468" height="44" rx="7" fill="#eef2ff" stroke="#c7d2fe"/>
+    <text x="28" y="186" font-size="12.5" font-weight="600" fill="#312e81">70,491 → 11,239 visits · 4.6× faster than interval only</text>
+  `;
+}
+
+let auditFilter = "all";
+function renderAuditTable() {
+  const q = (document.getElementById("audit-search").value || "").toLowerCase();
+  const rows = P10_DATA.auditRows.filter(r => {
+if(auditFilter==="timing" && r.source!=="Table II")return false;
+    if (!q) return true;
+    return (r.metric + " " + r.source + " " + r.value + " " + r.notes).toLowerCase().includes(q);
+  });
+  const tbody = document.getElementById("audit-table-body");
+  tbody.innerHTML = rows.map(r => {
+    const b = r.status === "verified"
+      ? `<span class="badge teal">Verified</span>`
+: "";
+    return `<tr>
+      <td><strong>${r.metric}</strong></td>
+      <td class="num" style="color:var(--ink-muted);">${r.source}</td>
+      <td class="right num"><strong>${r.value}</strong></td>
+      <td style="color:var(--ink-muted);">${r.notes}</td>
+      <td>${b}</td>
+    </tr>`;
+  }).join("");
+}
+
+document.getElementById("audit-search").addEventListener("input", renderAuditTable);
+document.querySelectorAll("#audit-filter-btns .btn").forEach(b => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll("#audit-filter-btns .btn").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    auditFilter = b.dataset.filter;
+    renderAuditTable();
+  });
+});
+
+/* ---------- Copy Buttons ---------- */
+function bindCopy(btnId, sourceId, label) {
+  document.getElementById(btnId).addEventListener("click", () => {
+    const txt = document.getElementById(sourceId).textContent;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(txt).then(() => {
+        const b = document.getElementById(btnId);
+        b.textContent = "Copied!";
+        setTimeout(() => b.textContent = label, 1500);
+}).catch(()=>{const r=document.createRange();r.selectNodeContents(document.getElementById(sourceId));getSelection().removeAllRanges();getSelection().addRange(r)});
+    }
+  });
+}
+bindCopy("copy-bib-btn", "bibtex-box", "Copy BibTeX");
+bindCopy("copy-schema-btn", "schema-box", "Copy JSON");
+
+/* ---------- Initial Render ---------- */
+hydrateData();
+renderSimplex();
+renderDimSection();
+renderMicronsCharts();
+renderAuditTable();
+const tabs10=[...document.querySelectorAll('.tab-btn')];
+const motion=el('motion'), stage=el('stage');
+let running=!matchMedia('(prefers-reduced-motion: reduce)').matches, step=0;
+function playState(value){
+ running=value; motion.textContent=value?'Ⅱ Pause':'▶ Play';
+ motion.setAttribute('aria-pressed',String(value));
+ motion.classList.toggle('active',value);
+ if(!running)stage.textContent='Paused · explore freely';
+}
+function tourTick(){
+ if(!running||document.hidden)return;
+ const key=document.querySelector('.tab-btn.active').dataset.tab;
+ const k=step++%6;
+ if(key==='simplex'){
+  const m=[20,20,21,21,20,20][k],depth=[0,2,3,4,4,3][k];
+  Object.assign(simplexState,{kappa:334,depth,gridM:m,probeW:k===0?[1,0,0]:[1/3,1/3,1/3]});
+  el('ctrl-grid-m').value=m;el('ctrl-depth').value=depth;el('lbl-depth').textContent=depth;el('ctrl-kappa').value=334;
+  document.querySelectorAll('[data-preset]').forEach(x=>x.classList.toggle('active',x.dataset.preset==='hidden'));
+  renderSimplex(); stage.textContent='Synthetic · m = '+m+(m===20?' misses the flip':' hits the center');
+ }else if(key==='counterexample'){
+  const m=[5,6,10,12,20,18][k];el('ctrl-dim-m').value=m;renderDimSection();stage.textContent='Synthetic · '+nCr(m+2,2)+' grid points';
+ }else{
+  const labels={overview:['144 queries','1,787 comparisons','499 reversals','1,288 certified stable','Grid missed 0 at m = 20','4.60× vs interval only'],microns:['Grid · 12.54 ms','Grid · 0 proofs','Hybrid · 83.72 ms','Hybrid · 1,288 proofs','Interval · 384.80 ms','Interval · 1,288 proofs'],repro:['1 · Read the sign test','2 · Inspect the code','3 · Compare the timings','4 · Check the receipt','5 · Inspect the margins','6 · Test the example']};
+  stage.textContent=labels[key][k];
+  if(key==='overview'){
+   const bar=el(k<3?'bar-rev':'bar-stable');bar.animate([{opacity:.55},{opacity:1}],{duration:900});
+  }
+ }
+}
+function selectTab(){
+ const b=tabs10.find(x=>x.dataset.tab===location.hash.slice(1))||tabs10[0];
+ tabs10.forEach(x=>{x.classList.toggle('active',x===b);el('tab-'+x.dataset.tab).classList.toggle('active',x===b)});
+ step=0;tourTick();
+}
+tabs10.forEach(b=>b.addEventListener('click',()=>{if(location.hash!=='#'+b.dataset.tab)location.hash=b.dataset.tab;else selectTab()}));
+window.addEventListener('hashchange',selectTab);
+motion.onclick=()=>{playState(!running);tourTick()};
+document.querySelector('main').addEventListener('pointerdown',()=>playState(false),true);
+document.querySelector('main').addEventListener('input',()=>playState(false),true);
+document.querySelector('main').addEventListener('keydown',()=>playState(false),true);
+playState(running);selectTab();setInterval(tourTick,2600);
+
+</script>
+</body>
+</html>
